@@ -3,326 +3,482 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LIFE RPG V2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIFE RPG V3</title>
 <style>
-:root {
-  --bg:#0b1220; --panel:#151f32; --panel2:#1c2940;
-  --text:#f4f7ff; --muted:#9eacc4; --accent:#65d6ad;
-  --blue:#78aaff; --border:#2a3953;
-}
-* { box-sizing:border-box; }
-body {
-  margin:0; padding:22px 14px 40px; background:var(--bg);
-  color:var(--text); font-family:Arial,sans-serif;
-}
-main { max-width:850px; margin:auto; }
-header { text-align:center; margin:12px 0 24px; }
-h1 { margin:0; font-size:32px; letter-spacing:2px; }
-header p { color:var(--muted); margin:8px 0 0; }
-.card {
-  background:var(--panel); border:1px solid var(--border);
-  border-radius:16px; padding:18px; margin:14px 0;
-}
-h2 { font-size:18px; margin:0 0 14px; }
-h3 { font-size:15px; margin:0 0 8px; }
-.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-label { display:block; color:var(--muted); font-size:13px; margin-bottom:6px; }
-input {
-  width:100%; padding:12px; border-radius:9px; border:1px solid var(--border);
-  background:var(--panel2); color:var(--text); font-size:16px;
-}
-input:focus { outline:2px solid var(--blue); }
-button {
-  border:0; border-radius:10px; padding:12px 16px; font-weight:bold;
-  cursor:pointer; background:var(--accent); color:#092018;
-}
-button.secondary { background:var(--panel2); color:var(--text); border:1px solid var(--border); }
-.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
-.big { font-size:32px; font-weight:bold; color:var(--accent); }
-.muted { color:var(--muted); font-size:13px; }
-.stat-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.stat { background:var(--panel2); border-radius:12px; padding:14px; }
-.stat strong { display:block; font-size:23px; margin-top:5px; }
-.bar { height:12px; background:var(--panel2); border-radius:20px; overflow:hidden; margin:12px 0 6px; }
-.fill { height:100%; width:0; background:var(--accent); transition:width .25s; }
-table { width:100%; border-collapse:collapse; font-size:14px; }
-td { padding:9px 4px; border-bottom:1px solid var(--border); }
-td:last-child { text-align:right; font-weight:bold; }
-.notice { color:var(--muted); font-size:12px; line-height:1.5; }
-.status { color:var(--accent); font-size:13px; min-height:18px; margin-top:10px; }
-@media(max-width:520px) {
-  .grid,.stat-grid { grid-template-columns:1fr 1fr; }
-  h1 { font-size:27px; }
-  .card { padding:15px; }
+:root{font-family:Arial,sans-serif;color:#202938;background:#f3f5f9}
+*{box-sizing:border-box}
+body{margin:0;padding:18px}
+main{max-width:900px;margin:auto}
+header{background:#18243a;color:white;padding:24px;border-radius:18px;margin-bottom:16px}
+h1{margin:0 0 8px;font-size:30px}
+h2{font-size:19px;margin:0 0 16px}
+h3{font-size:15px;margin:12px 0 8px}
+p{line-height:1.5}
+.card{background:white;padding:19px;border-radius:15px;margin:14px 0;box-shadow:0 3px 12px #15233a0b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:#f2f5fa;border-radius:12px;padding:13px;min-width:0}
+.stat strong{display:block;font-size:22px;margin-top:7px;overflow-wrap:anywhere}
+.muted{color:#697586;font-size:13px}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #d7deea;border-radius:9px;font-size:15px;background:white}
+button{border:0;background:#2458d3;color:white;padding:12px 16px;border-radius:9px;font-weight:bold;cursor:pointer;margin:7px 5px 0 0}
+button.secondary{background:#e9eef8;color:#20304b}
+button.danger{background:#fff0f0;color:#a52828}
+button:disabled{opacity:.5}
+.bar{height:12px;background:#e6eaf1;border-radius:20px;overflow:hidden;margin:12px 0}
+.fill{height:100%;background:#2eae78;width:0%;transition:width .2s}
+.notice{background:#f2f6ff;padding:12px;border-radius:10px;font-size:13px;line-height:1.5}
+.success{color:#168354}
+.warning{color:#a46b12}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:10px 5px;border-bottom:1px solid #edf0f5}
+.pill{display:inline-block;background:#e9efff;color:#244db1;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px}
+.exercise{border:1px solid #e4e9f1;padding:12px;border-radius:10px;margin:8px 0}
+footer{font-size:12px;color:#697586;padding:14px 2px}
+@media(max-width:600px){
+ body{padding:10px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid{grid-template-columns:1fr}
+ header{padding:19px}
+ h1{font-size:25px}
 }
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1>⚔️ LIFE RPG</h1>
-  <p>Your real-life progress is your game.</p>
-  <p class="muted">VERSION 2 · BUILD BETTER HABITS · LEVEL UP</p>
+ <h1>⚔️ LIFE RPG</h1>
+ <p>V3 · Your personal weight-loss campaign</p>
+ <span class="pill">Goal: 66 kg</span>
+ <span class="pill">Deadline: 5 July 2027</span>
+ <span class="pill">Player mode: Adaptive</span>
 </header>
 
 <section class="card">
-  <h2>📅 Daily Mission</h2>
-  <div class="grid">
-    <div>
-      <label for="day">Choose date</label>
-      <input type="date" id="day">
-    </div>
-    <div>
-      <label for="target">Daily XP target</label>
-      <input type="number" id="target" min="1" value="500">
-    </div>
-  </div>
-  <div class="stat-grid" style="margin-top:14px">
-    <div class="stat">
-      <span class="muted">XP earned today</span>
-      <strong class="big" id="earned">0 XP</strong>
-    </div>
-    <div class="stat">
-      <span class="muted">XP remaining</span>
-      <strong id="remaining">500 XP</strong>
-    </div>
-  </div>
-  <div class="bar"><div class="fill" id="dailyBar"></div></div>
-  <div class="muted" id="dailyMessage">Start your first mission.</div>
+ <h2>🏆 Player dashboard</h2>
+ <div class="stats">
+  <div class="stat"><span class="muted">Total XP</span><strong id="totalXP">0</strong></div>
+  <div class="stat"><span class="muted">Player level</span><strong id="level">Level 1</strong></div>
+  <div class="stat"><span class="muted">Days remaining</span><strong id="daysLeft">--</strong></div>
+ </div>
+ <p class="muted" id="levelText">Keep completing your missions.</p>
+ <div class="bar"><div class="fill" id="levelBar"></div></div>
 </section>
 
 <section class="card">
-  <h2>🏃 Activity Tracker</h2>
-  <p class="notice">Enter what you actually completed. For accurate scoring, enter steps excluding steps taken while running.</p>
-  <div class="grid">
-    <div>
-      <label for="run">Running (km) · 200 XP/km</label>
-      <input type="number" id="run" min="0" step="0.1" placeholder="0">
-    </div>
-    <div>
-      <label for="steps">Other steps · 100 XP/10,000</label>
-      <input type="number" id="steps" min="0" step="100" placeholder="0">
-    </div>
-    <div>
-      <label for="pushups">Push-ups · 50 XP/30</label>
-      <input type="number" id="pushups" min="0" step="1" placeholder="0">
-    </div>
-    <div>
-      <label for="gym">Gym sessions · 250 XP/session</label>
-      <input type="number" id="gym" min="0" step="1" placeholder="0">
-    </div>
-    <div>
-      <label for="cycling">Cycling (minutes) · 150 XP/30 min</label>
-      <input type="number" id="cycling" min="0" step="1" placeholder="0">
-    </div>
-    <div>
-      <label for="plank">Plank (minutes) · 50 XP/5 min</label>
-      <input type="number" id="plank" min="0" step="1" placeholder="0">
-    </div>
-  </div>
-  <div class="actions">
-    <button id="save">Save today's progress</button>
-    <button class="secondary" id="export">Export my backup</button>
-  </div>
-  <div class="status" id="status" aria-live="polite"></div>
+ <h2>⚖️ Your weight-loss campaign</h2>
+ <div class="stats">
+  <div class="stat"><span class="muted">Starting weight</span><strong>76 kg</strong></div>
+  <div class="stat"><span class="muted">Latest weight</span><strong id="latestWeight">76 kg</strong></div>
+  <div class="stat"><span class="muted">Goal weight</span><strong>66 kg</strong></div>
+ </div>
+ <p id="weightStatus" class="notice">Add your first weigh-in to begin tracking.</p>
+ <div class="bar"><div class="fill" id="weightBar"></div></div>
+ <p class="muted" id="expectedWeight"></p>
+ <p class="muted" id="weightTrend"></p>
+ <label for="weight">Today's weight (kg)</label>
+ <input id="weight" type="number" min="30" max="250" step="0.1" placeholder="Enter your weight">
+ <button onclick="saveWeight()">Save weigh-in</button>
 </section>
 
 <section class="card">
-  <h2>⚖️ Weight Journey</h2>
-  <div class="grid">
-    <div>
-      <label for="weight">Today's weight (kg)</label>
-      <input type="number" id="weight" min="30" max="250" step="0.1" placeholder="Enter weigh-in">
-    </div>
-    <div>
-      <label>Goal weight</label>
-      <input value="66 kg" disabled>
-    </div>
-  </div>
-  <div class="stat-grid" style="margin-top:14px">
-    <div class="stat">
-      <span class="muted">Latest recorded weight</span>
-      <strong id="latestWeight">76 kg</strong>
-    </div>
-    <div class="stat">
-      <span class="muted">Weight to goal</span>
-      <strong id="toGo">10 kg</strong>
-    </div>
-  </div>
-  <div class="bar"><div class="fill" id="weightBar"></div></div>
-  <div class="muted" id="weightMessage">Your journey starts at 76 kg.</div>
-  <p class="notice">Starting weight: 76 kg · Goal: 66 kg · Timeline: 6 months. Use consistent weigh-in conditions and focus on the trend, not one day's fluctuation.</p>
+ <h2>🗓️ Weekly adaptive mission</h2>
+ <div class="stats">
+  <div class="stat"><span class="muted">Active-day target</span><strong id="dayTarget">4 days</strong></div>
+  <div class="stat"><span class="muted">Activity-minute target</span><strong id="minuteTarget">150 min</strong></div>
+  <div class="stat"><span class="muted">This week's active days</span><strong id="activeDays">0</strong></div>
+ </div>
+ <p id="weeklyAdvice" class="notice"></p>
+ <h3>Weekly activity minutes</h3>
+ <strong id="weekMinutes">0 / 150 min</strong>
+ <div class="bar"><div class="fill" id="minuteBar"></div></div>
+ <h3>Weekly active days</h3>
+ <strong id="weekDays">0 / 4 days</strong>
+ <div class="bar"><div class="fill" id="dayBar"></div></div>
+ <p class="muted">Your next week's consistency target adapts to the previous week's performance. It will not create forced catch-up workouts.</p>
 </section>
 
 <section class="card">
-  <h2>📊 Last 7 Days</h2>
-  <div class="stat-grid">
-    <div class="stat">
-      <span class="muted">Total XP</span>
-      <strong id="weekXP">0 XP</strong>
-    </div>
-    <div class="stat">
-      <span class="muted">Active days</span>
-      <strong id="activeDays">0</strong>
-    </div>
-  </div>
-  <table style="margin-top:14px">
-    <tbody id="weekRows"></tbody>
-  </table>
+ <h2>🎯 Today's missions</h2>
+ <label for="day">Choose date</label>
+ <input id="day" type="date">
+ <div class="grid">
+  <div><label for="run">Running (km)</label><input id="run" type="number" min="0" step="0.1" placeholder="0"></div>
+  <div><label for="steps">Other steps (not running steps)</label><input id="steps" type="number" min="0" step="100" placeholder="0"></div>
+  <div><label for="pushups">Push-ups</label><input id="pushups" type="number" min="0" step="1" placeholder="0"></div>
+  <div><label for="gym">Gym sessions</label><input id="gym" type="number" min="0" step="1" placeholder="0"></div>
+  <div><label for="cycling">Cycling (minutes)</label><input id="cycling" type="number" min="0" step="1" placeholder="0"></div>
+  <div><label for="plank">Plank (minutes)</label><input id="plank" type="number" min="0" step="1" placeholder="0"></div>
+  <div><label for="activityMinutes">Total workout minutes today</label><input id="activityMinutes" type="number" min="0" step="5" placeholder="0"></div>
+ </div>
+ <label for="target">Daily XP target</label>
+ <input id="target" type="number" min="0" step="50" value="500">
+ <p class="notice">Enter your total activity minutes once per day. Include your workout time, but don't count the same activity twice. Steps taken during a run should not be entered again as other steps.</p>
+ <h3>Today's XP</h3>
+ <strong id="todayXP">0 XP</strong>
+ <div class="bar"><div class="fill" id="todayBar"></div></div>
+ <button onclick="saveDay()">Save today's progress</button>
+ <p id="saveStatus" class="muted"></p>
 </section>
 
 <section class="card">
-  <h2>🛡️ Your RPG Rules</h2>
-  <p class="notice">
-    • XP is a game score, not a calorie-burn measurement.<br>
-    • Recovery days are allowed. Rest is part of progress.<br>
-    • Never exercise to compensate for eating.<br>
-    • Increase activity gradually and listen to your body.<br>
-    • Your entries are saved in this browser on this device.
-  </p>
+ <h2>🧪 Exercise library</h2>
+ <p class="muted">Add activities you enjoy. XP is a game reward, not a calorie estimate.</p>
+ <div class="grid">
+  <div><label for="exerciseName">Exercise name</label><input id="exerciseName" placeholder="e.g. Swimming"></div>
+  <div><label for="exerciseMinutes">Duration (minutes)</label><input id="exerciseMinutes" type="number" min="1" placeholder="30"></div>
+  <div><label for="intensity">Effort level</label><select id="intensity"><option value="low">Light</option><option value="medium" selected>Moderate</option><option value="high">Vigorous</option></select></div>
+  <div><label for="exerciseXP">Your chosen XP</label><input id="exerciseXP" type="number" min="0" step="10" placeholder="Suggested XP"></div>
+ </div>
+ <p class="notice" id="xpHint">Enter duration and effort to see an XP suggestion.</p>
+ <button onclick="addExercise()">Add to my exercise library</button>
+ <h3>My exercises</h3>
+ <div id="exerciseList"></div>
+ <h3>Log a library exercise today</h3>
+ <label for="exerciseSelect">Choose exercise</label>
+ <select id="exerciseSelect"></select>
+ <button onclick="logExercise()">Log selected exercise</button>
+ <p class="muted" id="exerciseStatus"></p>
 </section>
-<p class="notice">Privacy: this version stores your entries locally in your browser. They are not automatically synced to another device. Export a backup before clearing browser data.</p>
+
+<section class="card">
+ <h2>📊 Weekly report</h2>
+ <div class="stats">
+  <div class="stat"><span class="muted">Weekly XP</span><strong id="weeklyXP">0</strong></div>
+  <div class="stat"><span class="muted">Active days</span><strong id="reportDays">0</strong></div>
+  <div class="stat"><span class="muted">Activity minutes</span><strong id="reportMinutes">0</strong></div>
+ </div>
+ <table><thead><tr><th>Day</th><th>XP</th><th>Minutes</th></tr></thead><tbody id="weekRows"></tbody></table>
+</section>
+
+<section class="card">
+ <h2>🎖️ Achievements</h2>
+ <div id="achievements"></div>
+</section>
+
+<section class="card">
+ <h2>💾 Backup and data</h2>
+ <button class="secondary" onclick="exportBackup()">Export my backup</button>
+ <button class="secondary" onclick="document.getElementById('importFile').click()">Restore backup</button>
+ <input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+ <p class="muted">Your information is saved in this browser on this device. Export backups regularly.</p>
+ <p id="backupStatus" class="muted"></p>
+</section>
+
+<section class="card">
+ <h2>🛡️ LIFE RPG rules</h2>
+ <p class="notice">
+ XP is a game score, not calories burned.<br>
+ Recovery days are part of progress.<br>
+ Never exercise to compensate for eating.<br>
+ Don't force catch-up workouts after missed days.<br>
+ Use weekly weight trends, not individual fluctuations.<br>
+ If your weight trend is behind schedule, review nutrition, sleep and consistency before increasing exercise.
+ </p>
+</section>
+<footer>LIFE RPG V3 · Your data stays in your browser. This app is a self-tracking tool, not medical advice.</footer>
 </main>
 
 <script>
 const STORAGE_KEY = "lifeRpgV2Data";
 const START_WEIGHT = 76;
 const GOAL_WEIGHT = 66;
-const fields = ["run", "steps", "pushups", "gym", "cycling", "plank", "weight"];
+const DEADLINE = "2027-07-05";
+const $ = id => document.getElementById(id);
+const fields = ["run","steps","pushups","gym","cycling","plank","weight","activityMinutes"];
 
 let database = {};
 try {
-  database = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-  if (!database || typeof database !== "object" || Array.isArray(database)) database = {};
-} catch {
-  database = {};
-}
+ database = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+ if (!database || typeof database !== "object" || Array.isArray(database)) database = {};
+} catch(e) { database = {}; }
 
-const $ = id => document.getElementById(id);
-const today = new Date();
-const localDate = date => {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+database.settings = database.settings || {};
+database.settings.exercises = database.settings.exercises || [];
+database.settings.target = Number(database.settings.target) || 500;
+
+const localDate = d => {
+ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+ return `${y}-${m}-${day}`;
 };
-$("day").value = localDate(today);
+const today = localDate(new Date());
+$("day").value = today;
 
-function number(id) {
-  const value = Number($(id).value);
-  return Number.isFinite(value) && value > 0 ? value : 0;
+function saveStore(){
+ try {
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(database));
+  return true;
+ } catch(e) {
+  $("saveStatus").textContent="Could not save. Check browser storage.";
+  return false;
+ }
 }
-
-function getXP(data) {
-  return Math.round(
-    (Number(data.run) || 0) * 200 +
-    (Number(data.steps) || 0) / 10000 * 100 +
-    (Number(data.pushups) || 0) / 30 * 50 +
-    (Number(data.gym) || 0) * 250 +
-    (Number(data.cycling) || 0) / 30 * 150 +
-    (Number(data.plank) || 0) / 5 * 50
-  );
+function record(date){
+ return database[date] || {};
 }
+function num(v){const n=Number(v);return Number.isFinite(n)&&n>0?n:0;}
 
-function store() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
-    return true;
-  } catch {
-    $("status").textContent = "Could not save. Check your browser storage settings.";
-    return false;
-  }
+function baseXP(r){
+ return Math.round(
+  num(r.run)*200 +
+  num(r.steps)/10000*100 +
+  num(r.pushups)/30*50 +
+  num(r.gym)*250 +
+  num(r.cycling)/30*150 +
+  num(r.plank)/5*50
+ );
 }
-
-function loadDay() {
-  const record = database[$("day").value] || {};
-  fields.forEach(id => {
-    $(id).value = record[id] ?? "";
-  });
-  $("target").value = database.settings?.target || 500;
-  render();
+function customXP(r){
+ return (r.customLogs||[]).reduce((sum,x)=>sum+num(x.xp),0);
 }
+function xpFor(r){return baseXP(r)+customXP(r);}
 
-function saveDay() {
-  const date = $("day").value;
-  if (!date) {
-    $("status").textContent = "Please choose a date.";
-    return;
-  }
-  const record = {};
-  fields.forEach(id => {
-    record[id] = number(id);
-  });
-  database[date] = record;
-  database.settings = { target: Math.max(1, number("target") || 500) };
-  if (store()) {
-    $("status").textContent = "✓ Progress saved on this device.";
-    render();
-  }
+function dateRange(start,end){
+ const a=new Date(start+"T12:00:00"),b=new Date(end+"T12:00:00"),out=[];
+ for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)) out.push(localDate(d));
+ return out;
 }
-
-function render() {
-  const date = $("day").value;
-  const record = database[date] || {};
-  const xp = getXP(record);
-  const target = Math.max(1, number("target") || 500);
-  const remaining = Math.max(0, target - xp);
-  $("earned").textContent = xp + " XP";
-  $("remaining").textContent = remaining + " XP";
-  $("dailyBar").style.width = Math.min(100, xp / target * 100) + "%";
-  $("dailyMessage").textContent = xp >= target
-    ? "Mission complete! Great work. Recovery is still important."
-    : `${Math.round(xp / target * 100)}% of today's target completed.`;
-
-  const weighIns = Object.entries(database)
-    .filter(([key, value]) => /^\d{4}-\d{2}-\d{2}$/.test(key) && Number(value.weight) > 0)
-    .sort((a, b) => a[0].localeCompare(b[0]));
-  const latest = weighIns.length ? Number(weighIns[weighIns.length - 1][1].weight) : START_WEIGHT;
-  const lost = START_WEIGHT - latest;
-  const progress = Math.max(0, Math.min(100, lost / (START_WEIGHT - GOAL_WEIGHT) * 100));
-  $("latestWeight").textContent = latest.toFixed(1) + " kg";
-  $("toGo").textContent = Math.max(0, latest - GOAL_WEIGHT).toFixed(1) + " kg";
-  $("weightBar").style.width = progress + "%";
-  $("weightMessage").textContent = latest <= GOAL_WEIGHT
-    ? "Goal reached! Maintain your progress safely."
-    : `${progress.toFixed(0)}% of the weight journey completed.`;
-
-  const rows = [];
-  let weeklyXP = 0;
-  let active = 0;
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    const key = localDate(d);
-    const dayRecord = database[key] || {};
-    const dayXP = getXP(dayRecord);
-    weeklyXP += dayXP;
-    if (dayXP > 0) active++;
-    rows.push(`<tr><td>${d.toLocaleDateString(undefined, {weekday:"short", day:"numeric", month:"short"})}</td><td>${dayXP} XP</td></tr>`);
-  }
-  $("weekXP").textContent = weeklyXP + " XP";
-  $("activeDays").textContent = active + " / 7";
-  $("weekRows").innerHTML = rows.join("");
+function mondayOf(date){
+ const d=new Date(date+"T12:00:00");
+ const day=(d.getDay()+6)%7;
+ d.setDate(d.getDate()-day);
+ return localDate(d);
 }
-
-$("save").addEventListener("click", saveDay);
-$("day").addEventListener("change", loadDay);
-$("target").addEventListener("input", render);
-fields.forEach(id => $(id).addEventListener("input", render));
-
-$("export").addEventListener("click", () => {
-  const file = new Blob([JSON.stringify(database, null, 2)], {type:"application/json"});
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "life-rpg-backup.json";
-  link.click();
-  URL.revokeObjectURL(url);
-  $("status").textContent = "Backup exported. Keep the file somewhere safe.";
-});
-
-loadDay();
+function weekDates(offset=0){
+ const start=new Date(mondayOf(today)+"T12:00:00");
+ start.setDate(start.getDate()+offset*7);
+ const end=new Date(start);end.setDate(end.getDate()+6);
+ return dateRange(localDate(start),localDate(end));
+}
+function statsFor(dates){
+ let active=0,minutes=0,xp=0;
+ dates.forEach(date=>{
+  const r=record(date);
+  const mins=num(r.activityMinutes);
+  const dayXP=xpFor(r);
+  minutes+=mins;xp+=dayXP;
+  if(mins>0 || dayXP>0) active++;
+ });
+ return {active,minutes,xp};
+}
+function previousWeekTargets(){
+ const previous=statsFor(weekDates(-1));
+ let days=4,minutes=150;
+ if(previous.active<4) days=5;
+ else if(previous.active>=5 && previous.minutes>=180) days=3;
+ else if(previous.active>=4 && previous.minutes>=150) days=4;
+ if(previous.minutes>=240) minutes=140;
+ else if(previous.minutes<90) minutes=165;
+ return {days,minutes,previous};
+}
+function currentTargets(){
+ const t=previousWeekTargets();
+ return t;
+}
+function renderWeight(){
+ const entries=Object.keys(database).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&num(database[k]?.weight)>0).sort();
+ const latest=entries.length?num(database[entries[entries.length-1]].weight):START_WEIGHT;
+ $("latestWeight").textContent=latest.toFixed(1)+" kg";
+ const lost=START_WEIGHT-latest;
+ const progress=Math.max(0,Math.min(100,(lost/(START_WEIGHT-GOAL_WEIGHT))*100));
+ $("weightBar").style.width=progress+"%";
+ const remain=latest-GOAL_WEIGHT;
+ $("weightStatus").textContent=entries.length
+  ? (remain>0?remain.toFixed(1)+" kg remaining to your goal.": "You've reached your goal weight or moved below it. Maintain sustainably.")
+  : "No weigh-in recorded yet. Your campaign reference is 76 kg.";
+ const deadline=new Date(DEADLINE+"T12:00:00");
+ const start=new Date("2026-12-18T12:00:00");
+ const now=new Date(today+"T12:00:00");
+ const total=Math.max(1,(deadline-start)/86400000);
+ const elapsed=Math.max(0,Math.min(total,(now-start)/86400000));
+ const expected=START_WEIGHT-(START_WEIGHT-GOAL_WEIGHT)*(elapsed/total);
+ $("expectedWeight").textContent="Reference trend for the campaign: about "+expected.toFixed(1)+" kg by today, based on a 76 kg starting point.";
+ if(entries.length>=2){
+  const recent=entries.filter(d=>(new Date(today)-new Date(d+"T12:00:00"))/86400000<=13);
+  const avg=recent.reduce((s,d)=>s+num(database[d].weight),0)/recent.length;
+  $("weightTrend").textContent="Average of your recent "+recent.length+" weigh-in(s): "+avg.toFixed(1)+" kg. Compare weekly averages rather than single readings.";
+ } else {
+  $("weightTrend").textContent="Add weigh-ins consistently to build a useful trend.";
+ }
+}
+function renderWeekly(){
+ const targets=currentTargets(),dates=weekDates(0),s=statsFor(dates);
+ $("dayTarget").textContent=targets.days+" days";
+ $("minuteTarget").textContent=targets.minutes+" min";
+ $("activeDays").textContent=s.active;
+ $("weekMinutes").textContent=s.minutes+" / "+targets.minutes+" min";
+ $("weekDays").textContent=s.active+" / "+targets.days+" days";
+ $("minuteBar").style.width=Math.min(100,s.minutes/targets.minutes*100)+"%";
+ $("dayBar").style.width=Math.min(100,s.active/targets.days*100)+"%";
+ $("weeklyXP").textContent=s.xp+" XP";
+ $("reportDays").textContent=s.active;
+ $("reportMinutes").textContent=s.minutes;
+ $("weeklyAdvice").textContent=
+  "This week's plan: "+targets.days+" active days and "+targets.minutes+" activity minutes. "+
+  (targets.previous.active<4
+   ?"Last week had fewer than 4 active days, so this week's consistency challenge is slightly higher. Spread activity safely across the week."
+   :targets.previous.active>=5 && targets.previous.minutes>=180
+   ?"You exceeded last week's activity plan. This week's active-day target is eased to support recovery."
+   :"Your weekly target is based on last week's consistency and recovery.");
+ const rows=dates.map(d=>{
+  const r=record(d);
+  const label=new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric"});
+  return `<tr><td>${label}</td><td>${xpFor(r)} XP</td><td>${num(r.activityMinutes)} min</td></tr>`;
+ });
+ $("weekRows").innerHTML=rows.join("");
+}
+function renderPlayer(){
+ let total=0;
+ Object.keys(database).forEach(k=>{
+  if(/^\d{4}-\d{2}-\d{2}$/.test(k)) total+=xpFor(database[k]||{});
+ });
+ const level=Math.floor(total/1000)+1;
+ const within=total%1000;
+ $("totalXP").textContent=total.toLocaleString();
+ $("level").textContent="Level "+level;
+ $("levelText").textContent=within+" / 1000 XP to next level";
+ $("levelBar").style.width=(within/1000*100)+"%";
+ const days=Math.max(0,Math.ceil((new Date(DEADLINE+"T12:00:00")-new Date(today+"T12:00:00"))/86400000));
+ $("daysLeft").textContent=days;
+}
+function renderToday(){
+ const r=record($("day").value)||{};
+ const xp=xpFor(r);
+ const target=num($("target").value)||500;
+ $("todayXP").textContent=xp+" XP";
+ $("todayBar").style.width=Math.min(100,xp/target*100)+"%";
+}
+function loadDay(){
+ const r=record($("day").value);
+ fields.forEach(id=>$(id).value=r[id]??"");
+ $("target").value=database.settings.target||500;
+ renderToday();
+}
+function saveDay(){
+ const date=$("day").value;
+ if(!date){$("saveStatus").textContent="Choose a date first.";return;}
+ const old=record(date);
+ const r={...old};
+ fields.forEach(id=>r[id]=num($(id).value));
+ r.customLogs=old.customLogs||[];
+ database[date]=r;
+ database.settings.target=num($("target").value)||500;
+ if(!saveStore()) return;
+ $("saveStatus").textContent="Progress saved!";
+ renderAll();
+}
+function saveWeight(){
+ const w=num($("weight").value);
+ if(w<30||w>250){$("saveStatus").textContent="Enter a valid weight.";return;}
+ const date=$("day").value||today;
+ database[date]=database[date]||{};
+ database[date].weight=w;
+ saveStore();renderAll();
+ $("saveStatus").textContent="Weigh-in saved for "+date+".";
+}
+function suggestedXP(minutes,intensity){
+ const rate={low:50,medium:100,high:150}[intensity]||100;
+ return Math.max(10,Math.round(minutes/30*rate/10)*10);
+}
+function updateHint(){
+ const mins=num($("exerciseMinutes").value);
+ if(!mins){$("xpHint").textContent="Enter duration and effort to see an XP suggestion.";return;}
+ const xp=suggestedXP(mins,$("intensity").value);
+ $("exerciseXP").value=xp;
+ $("xpHint").textContent="Suggested reward: "+xp+" XP for "+mins+" minutes. You can change it before adding.";
+}
+function addExercise(){
+ const name=$("exerciseName").value.trim(),mins=num($("exerciseMinutes").value);
+ const xp=num($("exerciseXP").value);
+ if(!name||!mins||!xp){$("exerciseStatus").textContent="Enter an exercise name, duration and XP.";return;}
+ const id="ex"+Date.now();
+ database.settings.exercises.push({id,name,minutes:mins,intensity:$("intensity").value,xp});
+ saveStore();renderExercises();
+ $("exerciseName").value="";$("exerciseMinutes").value="";$("exerciseXP").value="";
+ $("xpHint").textContent="Exercise added. You can log it whenever you complete it.";
+}
+function renderExercises(){
+ const list=database.settings.exercises||[];
+ $("exerciseList").innerHTML=list.length?list.map(x=>
+  `<div class="exercise"><strong>${escapeHTML(x.name)}</strong><br><span class="muted">${x.minutes} min · ${x.xp} XP · ${x.intensity}</span>
+  <br><button class="danger" onclick="deleteExercise('${x.id}')">Delete</button></div>`
+ ).join(""):"<p class='muted'>No custom exercises yet. Add one above.</p>";
+ $("exerciseSelect").innerHTML=list.map(x=>`<option value="${x.id}">${escapeHTML(x.name)} · ${x.xp} XP</option>`).join("");
+ if(!list.length)$("exerciseSelect").innerHTML="<option value=''>Add an exercise first</option>";
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function deleteExercise(id){
+ database.settings.exercises=database.settings.exercises.filter(x=>x.id!==id);
+ saveStore();renderExercises();
+}
+function logExercise(){
+ const id=$("exerciseSelect").value;
+ const exercise=database.settings.exercises.find(x=>x.id===id);
+ if(!exercise){$("exerciseStatus").textContent="Add an exercise first.";return;}
+ const date=$("day").value||today;
+ database[date]=database[date]||{};
+ database[date].customLogs=database[date].customLogs||[];
+ database[date].customLogs.push({name:exercise.name,xp:exercise.xp,minutes:exercise.minutes});
+ saveStore();renderAll();
+ $("exerciseStatus").textContent=exercise.name+" logged: "+exercise.xp+" XP. Remember to include its minutes in your total activity minutes.";
+}
+function renderAchievements(){
+ let total=0,run=false,gym=false,steps=0;
+ Object.keys(database).forEach(k=>{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;
+  const r=database[k];
+  total+=xpFor(r);
+  if(num(r.run)>0)run=true;
+  if(num(r.gym)>0)gym=true;
+  steps+=num(r.steps);
+ });
+ const items=[
+  ["🌱 First XP",total>0],
+  ["🏃 First run",run],
+  ["🏋️ First gym session",gym],
+  ["👟 50,000 other steps",steps>=50000],
+  ["⭐ 5,000 XP earned",total>=5000]
+ ];
+ $("achievements").innerHTML=items.map(x=>`<span class="pill">${x[1]?"✅":"🔒"} ${x[0]}</span>`).join("");
+}
+function renderAll(){
+ renderPlayer();renderWeight();renderWeekly();renderToday();renderExercises();renderAchievements();
+}
+function exportBackup(){
+ const file=new Blob([JSON.stringify(database,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(file);
+ const a=document.createElement("a");
+ a.href=url;a.download="life-rpg-backup.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $("backupStatus").textContent="Backup exported. Keep it somewhere safe.";
+}
+function importBackup(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const imported=JSON.parse(reader.result);
+   if(!imported||typeof imported!=="object"||Array.isArray(imported))throw new Error();
+   if(!confirm("Restore this backup? It will replace the data currently stored in this browser."))return;
+   database=imported;
+   database.settings=database.settings||{};
+   database.settings.exercises=database.settings.exercises||[];
+   saveStore();renderAll();loadDay();
+   $("backupStatus").textContent="Backup restored.";
+  }catch(e){$("backupStatus").textContent="That file could not be read as a LIFE RPG backup.";}
+ };
+ reader.readAsText(file);
+}
+$("day").addEventListener("change",loadDay);
+$("target").addEventListener("input",renderToday);
+fields.forEach(id=>$(id).addEventListener("input",renderToday));
+["exerciseMinutes","intensity"].forEach(id=>$(id).addEventListener("input",updateHint));
+$("intensity").addEventListener("change",updateHint);
+renderAll();loadDay();
 </script>
 </body>
 </html>
