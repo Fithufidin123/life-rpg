@@ -49,7 +49,7 @@ footer{font-size:12px;color:#697586;padding:14px 2px}
 <main>
 <header>
  <h1>⚔️ LIFE RPG</h1>
- <p>V4 · Your body transformation campaign</p>
+ <p>V4.1 · Automatic Kerala food nutrition + calorie-based exercise XP</p>
  <span class="pill">Goal: 66 kg</span>
  <span class="pill">Deadline: 5 July 2027</span>
  <span class="pill">Player mode: Adaptive</span>
@@ -96,7 +96,7 @@ footer{font-size:12px;color:#697586;padding:14px 2px}
  <h3>Weekly active days</h3>
  <strong id="weekDays">0 / 4 days</strong>
  <div class="bar"><div class="fill" id="dayBar"></div></div>
- <p class="muted">Your next week's consistency target adapts to the previous week's performance. It will not create forced catch-up workouts.</p>
+ <p class="muted">Exercise XP target is linked to estimated active calories, not arbitrary activity points. It is a starting activity target and is not the full calorie deficit required for weight loss. Targets will not create forced catch-up workouts.</p>
 </section>
 
 <section class="card">
@@ -112,8 +112,8 @@ footer{font-size:12px;color:#697586;padding:14px 2px}
   <div><label for="plank">Plank (minutes)</label><input id="plank" type="number" min="0" step="1" placeholder="0"></div>
   <div><label for="activityMinutes">Other workout minutes (not already logged below)</label><input id="activityMinutes" type="number" min="0" step="5" placeholder="0"></div>
  </div>
- <label for="target">Daily XP target</label>
- <input id="target" type="number" min="0" step="50" value="500">
+ <label for="target">Daily exercise calorie / XP target (automatically set)</label>
+ <input id="target" type="number" min="0" step="25" value="250" readonly>
  <p class="notice">If you log exercises below, enter their actual minutes there. Do not enter those same minutes again here. Steps taken during a run should not be entered again as other steps.</p>
  <h3>Today's XP</h3>
  <strong id="todayXP">0 XP</strong>
@@ -124,26 +124,23 @@ footer{font-size:12px;color:#697586;padding:14px 2px}
 
 <section class="card" id="nutritionCard">
  <h2>🥗 Nutrition & daily performance</h2>
- <p class="muted">Set your own daily targets. Log each meal using nutrition information from its label or a reliable food estimate. Homemade recipes vary, so values are approximate.</p>
- <h3>Your daily targets (editable)</h3>
- <div class="grid">
-  <div><label for="proteinTarget">Protein target (g)</label><input id="proteinTarget" type="number" min="1" step="1" placeholder="Set your target"></div>
-  <div><label for="calorieTarget">Calorie target (kcal)</label><input id="calorieTarget" type="number" min="1" step="25" placeholder="Set your target"></div>
-  <div><label for="carbTarget">Carbohydrate target (g)</label><input id="carbTarget" type="number" min="1" step="1" placeholder="Optional target"></div>
-  <div><label for="fatTarget">Fat target (g)</label><input id="fatTarget" type="number" min="1" step="1" placeholder="Optional target"></div>
-  <div><label for="fibreTarget">Fibre target (g)</label><input id="fibreTarget" type="number" min="1" step="1" placeholder="Optional target"></div>
+ <p class="muted">Enter your Kerala-style meal in plain language with portions. LIFE RPG estimates its nutrition from an offline food library. Targets recalculate from your latest weight and July campaign.</p>
+ <h3>Automatic daily targets</h3>
+ <div class="stats">
+  <div class="stat"><span class="muted">Calories</span><strong id="autoCalorieTarget">— kcal</strong></div>
+  <div class="stat"><span class="muted">Protein</span><strong id="autoProteinTarget">— g</strong></div>
+  <div class="stat"><span class="muted">Carbs</span><strong id="autoCarbTarget">— g</strong></div>
+  <div class="stat"><span class="muted">Fat</span><strong id="autoFatTarget">— g</strong></div>
+  <div class="stat"><span class="muted">Fibre</span><strong id="autoFibreTarget">— g</strong></div>
  </div>
- <button onclick="saveNutritionTargets()">Save nutrition targets</button>
+ <p class="muted">Starting estimates; adjust only with appropriate professional guidance. Weight-loss progress is judged by weekly averages, not one weigh-in.</p>
  <h3>Log a meal</h3>
- <div class="grid">
-  <div><label for="mealName">Meal / food description</label><input id="mealName" placeholder="e.g. Lunch – rice, fish curry, vegetables"></div>
-  <div><label for="mealCalories">Calories (kcal)</label><input id="mealCalories" type="number" min="0" step="1" placeholder="From label / estimate"></div>
-  <div><label for="mealProtein">Protein (g)</label><input id="mealProtein" type="number" min="0" step="0.1" placeholder="0"></div>
-  <div><label for="mealCarbs">Carbohydrates (g)</label><input id="mealCarbs" type="number" min="0" step="0.1" placeholder="0"></div>
-  <div><label for="mealFat">Fat (g)</label><input id="mealFat" type="number" min="0" step="0.1" placeholder="0"></div>
-  <div><label for="mealFibre">Fibre (g)</label><input id="mealFibre" type="number" min="0" step="0.1" placeholder="0"></div>
- </div>
- <button onclick="addMeal()">Add meal</button>
+ <label for="mealName">What did you eat? Include portions</label>
+ <input id="mealName" placeholder="e.g. 1.5 cups matta rice, 1 piece fish curry, 1 cup cabbage thoran">
+ <p class="muted">Try: puttu, appam, idiyappam, dosa, idli, matta rice, chapati, kadala curry, sambar, avial, thoran, fish curry, fish fry, chicken curry, egg, banana and pazham pori.</p>
+ <p class="notice" id="mealEstimate">Enter your meal and tap Estimate nutrition. If an item is not recognised, the app will ask you to clarify it instead of guessing.</p>
+ <button onclick="estimateMeal()">Estimate nutrition</button>
+ <button onclick="addMeal()" id="addMealButton" disabled>Add meal</button>
  <h3>Today's nutrition</h3>
  <div class="stats">
   <div class="stat"><span class="muted">Protein</span><strong id="proteinTotal">0 / — g</strong></div>
@@ -219,7 +216,7 @@ footer{font-size:12px;color:#697586;padding:14px 2px}
  If your weight trend is behind schedule, review nutrition, sleep and consistency before increasing exercise.
  </p>
 </section>
-<footer>LIFE RPG V4 · Your data stays in your browser. This app is a self-tracking tool, not medical advice.</footer>
+<footer>LIFE RPG V4.1 · Your data stays in your browser. This app is a self-tracking tool, not medical advice.</footer>
 </main>
 
 <script>
@@ -238,7 +235,7 @@ try {
 
 database.settings = database.settings || {};
 database.settings.exercises = (database.settings.exercises || []).map(x => ({...x, type:x.type || "other", unit:x.unit || "minutes", intensity:x.intensity || "medium"}));
-database.settings.target = Number(database.settings.target) || 500;
+database.settings.target = 250;
 
 const localDate = d => {
  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
@@ -262,14 +259,15 @@ function record(date){
 function num(v){const n=Number(v);return Number.isFinite(n)&&n>0?n:0;}
 
 function baseXP(r){
- return Math.round(
-  num(r.run)*200 +
-  num(r.steps)/10000*100 +
-  num(r.pushups)/30*50 +
-  num(r.gym)*250 +
-  num(r.cycling)/30*150 +
-  num(r.plank)/5*50
- );
+ // Legacy quick-entry fields now convert to estimated active calories, not arbitrary XP.
+ const kg=currentBodyWeight();let kcal=0;
+ if(num(r.run)>0)kcal+=estimateActiveCalories({type:"running",unit:"km",intensity:"medium"},num(r.run));
+ if(num(r.steps)>0){const km=num(r.steps)*0.00075;kcal+=estimateActiveCalories({type:"walking",unit:"km",intensity:"medium"},km);}
+ if(num(r.pushups)>0)kcal+=estimateActiveCalories({type:"pushups",unit:"reps",intensity:"medium"},num(r.pushups));
+ if(num(r.gym)>0)kcal+=estimateActiveCalories({type:"gym",unit:"minutes",intensity:"medium"},num(r.gym)*45);
+ if(num(r.cycling)>0)kcal+=estimateActiveCalories({type:"cycling",unit:"minutes",intensity:"medium"},num(r.cycling));
+ if(num(r.plank)>0)kcal+=estimateActiveCalories({type:"plank",unit:"minutes",intensity:"medium"},num(r.plank));
+ return Math.round(kcal);
 }
 function customXP(r){
  return (r.customLogs||[]).reduce((sum,x)=>sum+num(x.xp),0);
@@ -385,9 +383,10 @@ function renderPlayer(){
  $("daysLeft").textContent=days;
 }
 function renderToday(){
+ $("target").value=250;
  const r=record($("day").value)||{};
  const xp=xpFor(r);
- const target=num($("target").value)||500;
+ const target=num($("target").value)||250;
  $("todayXP").textContent=xp+" XP";
  $("todayBar").style.width=Math.min(100,xp/target*100)+"%";
  if($("nutritionCard"))renderNutrition();
@@ -395,7 +394,7 @@ function renderToday(){
 function loadDay(){
  const r=record($("day").value);
  fields.forEach(id=>$(id).value=r[id]??"");
- $("target").value=database.settings.target||500;
+ $("target").value=250;
  renderToday();
 }
 function saveDay(){
@@ -406,7 +405,7 @@ function saveDay(){
  fields.forEach(id=>r[id]=num($(id).value));
  r.customLogs=old.customLogs||[];
  database[date]=r;
- database.settings.target=num($("target").value)||500;
+ database.settings.target=250;
  if(!saveStore()) return;
  $("saveStatus").textContent="Progress saved!";
  renderAll();
@@ -516,15 +515,17 @@ function logExercise(){
  $("exerciseAmount").value="";$("exerciseActualMinutes").value="";updateHint();
 }
 function nutritionTargets(){
- const t=database.settings.nutritionTargets||{};
- return {protein:num(t.protein),calories:num(t.calories),carbs:num(t.carbs),fat:num(t.fat),fibre:num(t.fibre)};
+ const kg=currentBodyWeight(), age=25, height=166;
+ // Mifflin-St Jeor estimate for male, moderate activity, with a modest deficit.
+ const bmr=10*kg+6.25*height-5*age+5;
+ const tdee=bmr*1.55;
+ const calories=Math.max(1600,Math.round((tdee-400)/50)*50);
+ const protein=Math.round(kg*1.7);
+ const fat=Math.round(kg*.8);
+ const carbs=Math.max(100,Math.round((calories-protein*4-fat*9)/4));
+ return {protein,calories,carbs,fat,fibre:30};
 }
-function saveNutritionTargets(){
- const t={protein:num($("proteinTarget").value),calories:num($("calorieTarget").value),carbs:num($("carbTarget").value),fat:num($("fatTarget").value),fibre:num($("fibreTarget").value)};
- if(!t.protein||!t.calories){$("performanceNote").textContent="Please set at least protein and calorie targets. Carbohydrate, fat and fibre targets are optional.";return;}
- database.settings.nutritionTargets=t;saveStore();renderNutrition();
- $("performanceNote").textContent="Targets saved. Exercise XP remains separate and cannot be taken away by nutrition performance.";
-}
+function saveNutritionTargets(){ renderNutrition(); }
 function nutritionTotals(r){
  const totals={calories:0,protein:0,carbs:0,fat:0,fibre:0};
  (r.mealLogs||[]).forEach(m=>Object.keys(totals).forEach(k=>totals[k]+=num(m[k])));
@@ -549,27 +550,69 @@ function nutritionScore(r){
 }
 function renderNutrition(){
  const t=nutritionTargets();
- $("proteinTarget").value=t.protein||"";$("calorieTarget").value=t.calories||"";$("carbTarget").value=t.carbs||"";$("fatTarget").value=t.fat||"";$("fibreTarget").value=t.fibre||"";
+ ["autoCalorieTarget","autoProteinTarget","autoCarbTarget","autoFatTarget","autoFibreTarget"].forEach((id,i)=>$(id).textContent=[t.calories+" kcal",t.protein+" g",t.carbs+" g",t.fat+" g",t.fibre+" g"][i]);
  const r=record($("day").value)||{},v=nutritionTotals(r);
- $("proteinTotal").textContent=v.protein.toFixed(1)+" / "+(t.protein||"—")+" g";
- $("calorieTotal").textContent=Math.round(v.calories)+" / "+(t.calories||"—")+" kcal";
- $("carbTotal").textContent=v.carbs.toFixed(1)+" / "+(t.carbs||"—")+" g";
- $("fatTotal").textContent=v.fat.toFixed(1)+" / "+(t.fat||"—")+" g";
- $("fibreTotal").textContent=v.fibre.toFixed(1)+" / "+(t.fibre||"—")+" g";
- const ns=nutritionScore(r);$("nutritionScore").textContent=ns===null?"Not set":ns+" / 100";
+ $("proteinTotal").textContent=v.protein.toFixed(1)+" / "+t.protein+" g";
+ $("calorieTotal").textContent=Math.round(v.calories)+" / "+t.calories+" kcal";
+ $("carbTotal").textContent=v.carbs.toFixed(1)+" / "+t.carbs+" g";
+ $("fatTotal").textContent=v.fat.toFixed(1)+" / "+t.fat+" g";
+ $("fibreTotal").textContent=v.fibre.toFixed(1)+" / "+t.fibre+" g";
+ const ns=nutritionScore(r);$("nutritionScore").textContent=ns===null?"No meals yet":ns+" / 100";
  $("mealList").innerHTML=(r.mealLogs||[]).map((m,i)=>`<div class="exercise"><strong>${escapeHTML(m.name)}</strong><br><span class="muted">${Math.round(num(m.calories))} kcal · ${num(m.protein)}g protein · ${num(m.carbs)}g carbs · ${num(m.fat)}g fat · ${num(m.fibre)}g fibre</span><br><button class="danger" onclick="deleteMeal(${i})">Delete meal</button></div>`).join("")||"<p class='muted'>No meals logged for this date yet.</p>";
- const xp=xpFor(r),target=num($("target").value)||500,exerciseScore=Math.min(100,xp/target*100);
- if(ns===null){$("dailyPerformance").textContent="Set protein and calorie targets";$("performanceBar").style.width="0%";}
- else {const overall=Math.round(exerciseScore*.5+ns*.5);$("dailyPerformance").textContent=overall+" / 100 · Exercise "+Math.round(exerciseScore)+"% + Nutrition "+ns+"%";$("performanceBar").style.width=overall+"%";}
- $("performanceNote").textContent="Exercise XP earned today: "+xp+" XP. This never decreases. Nutrition score reflects your logged intake and targets; it is an estimate, not a medical assessment. The calorie score rewards staying near your target, not eating less.";
+ const xp=xpFor(r),target=num($("target").value)||250,exerciseScore=Math.min(100,xp/target*100);
+ const junkCount=(r.mealLogs||[]).filter(m=>m.junk).reduce((a,m)=>a+Math.max(1,num(m.junkServings)||1),0);
+ const adjustedNutrition=Math.max(0,(ns===null?50:ns)-Math.min(25,junkCount*5));
+ const overall=Math.round(exerciseScore*.45+adjustedNutrition*.55);
+ $("dailyPerformance").textContent=overall+" / 100 · Exercise "+Math.round(exerciseScore)+"% + Food quality "+(ns===null?"pending":adjustedNutrition+"%");
+ $("performanceBar").style.width=overall+"%";
+ $("performanceNote").textContent="Exercise XP earned: "+xp+" XP and is never erased. Junk-food servings and excess calories can lower the daily performance score; under-eating never earns extra points. Treats are allowed—return to your normal plan at the next meal.";
+}
+const FOOD_DB=[
+ {keys:["matta rice","kerala rice","red rice","boiled rice","rice"],unit:"cup",k:205,p:4.3,c:44,f:0.4,fi:1.5},
+ {keys:["puttu"],unit:"piece",k:190,p:4,c:38,f:2,fi:3},
+ {keys:["appam"],unit:"piece",k:120,p:2.5,c:24,f:1,fi:1},
+ {keys:["idiyappam","string hopper"],unit:"piece",k:90,p:2,c:19,f:.4,fi:1},
+ {keys:["dosa"],unit:"piece",k:130,p:3,c:22,f:3,fi:1},
+ {keys:["idli"],unit:"piece",k:58,p:2,c:12,f:.4,fi:.5},
+ {keys:["chapati","chapathi"],unit:"piece",k:110,p:3.5,c:18,f:3,fi:3},
+ {keys:["kadala curry","black chickpea curry","chana curry"],unit:"cup",k:260,p:13,c:35,f:8,fi:10},
+ {keys:["sambar"],unit:"cup",k:100,p:5,c:16,f:2,fi:4},
+ {keys:["avial"],unit:"cup",k:150,p:4,c:14,f:9,fi:5},
+ {keys:["thoran","cabbage thoran","beans thoran"],unit:"cup",k:130,p:3,c:12,f:8,fi:5},
+ {keys:["fish curry"],unit:"piece",k:160,p:20,c:4,f:7,fi:0},
+ {keys:["fish fry","fried fish"],unit:"piece",k:220,p:22,c:5,f:13,fi:0},
+ {keys:["chicken curry"],unit:"piece",k:190,p:23,c:4,f:9,fi:0},
+ {keys:["boiled egg","egg"],unit:"piece",k:78,p:6.3,c:.6,f:5.3,fi:0},
+ {keys:["banana","nendran banana","robusta banana"],unit:"piece",k:105,p:1.3,c:27,f:.4,fi:3},
+ {keys:["pazham pori","banana fritter"],unit:"piece",k:190,p:2.5,c:28,f:8,fi:2,junk:true},
+ {keys:["chips","potato chips","crisps"],unit:"packet",k:250,p:3,c:26,f:16,fi:2,junk:true},
+ {keys:["samosa"],unit:"piece",k:180,p:4,c:20,f:9,fi:2,junk:true},
+ {keys:["cake"],unit:"piece",k:280,p:4,c:38,f:13,fi:1,junk:true},
+ {keys:["chocolate"],unit:"bar",k:230,p:3,c:26,f:14,fi:2,junk:true},
+ {keys:["soft drink","cola","soda"],unit:"glass",k:105,p:0,c:26,f:0,fi:0,junk:true},
+ {keys:["sweet biscuit","biscuits","cookies"],unit:"piece",k:70,p:1,c:10,f:3,fi:.5,junk:true},
+ {keys:["curd","yogurt"],unit:"cup",k:150,p:8,c:12,f:7,fi:0}
+];
+let pendingMeal=null;
+function estimateMeal(){
+ const raw=$("mealName").value.trim();if(!raw){$("mealEstimate").textContent="Enter foods and portions first.";return;}
+ const parts=raw.toLowerCase().split(/,|\+| and /).map(x=>x.trim()).filter(Boolean),tot={calories:0,protein:0,carbs:0,fat:0,fibre:0};let matched=[],unknown=[];
+ for(const part of parts){
+  const item=FOOD_DB.find(f=>f.keys.some(k=>part.includes(k)));
+  if(!item){unknown.push(part);continue;}
+  const q=part.match(/^(\d+(?:\.\d+)?|half|one|two|three)\s*/);let qty=q?({half:.5,one:1,two:2,three:3}[q[1]]||Number(q[1])):1;
+  const vals=[item.k,item.p,item.c,item.f,item.fi].map(x=>x*qty);
+  ["calories","protein","carbs","fat","fibre"].forEach((k,i)=>tot[k]+=vals[i]);
+  matched.push(`${qty} ${item.unit} ${item.keys[0]}`);
+ }
+ if(unknown.length||!matched.length){pendingMeal=null;$("addMealButton").disabled=true;$("mealEstimate").textContent="I couldn't confidently identify: "+unknown.join(", ")+". Please clarify the food or add its nutrition manually in a future version. I won't guess.";return;}
+ pendingMeal={name:raw,...tot,estimated:true,junk:parts.some(part=>{const f=FOOD_DB.find(x=>x.keys.some(k=>part.includes(k)));return !!f?.junk;})};$("addMealButton").disabled=false;
+ $("mealEstimate").textContent="Matched: "+matched.join(" + ")+". Estimated total: "+Math.round(tot.calories)+" kcal · "+tot.protein.toFixed(1)+"g protein · "+tot.carbs.toFixed(1)+"g carbs · "+tot.fat.toFixed(1)+"g fat · "+tot.fibre.toFixed(1)+"g fibre. Homemade recipes and serving sizes vary—check the portions before adding.";
 }
 function addMeal(){
- const name=$("mealName").value.trim();
- if(!name){$("performanceNote").textContent="Enter a meal description first.";return;}
- const m={name,calories:num($("mealCalories").value),protein:num($("mealProtein").value),carbs:num($("mealCarbs").value),fat:num($("mealFat").value),fibre:num($("mealFibre").value)};
- if(!m.calories&&!m.protein&&!m.carbs&&!m.fat&&!m.fibre){$("performanceNote").textContent="Enter at least one nutrition value for this meal.";return;}
- const date=$("day").value||today;database[date]=database[date]||{};database[date].mealLogs=database[date].mealLogs||[];database[date].mealLogs.push(m);saveStore();
- ["mealName","mealCalories","mealProtein","mealCarbs","mealFat","mealFibre"].forEach(id=>$(id).value="");renderAll();
+ if(!pendingMeal){estimateMeal();if(!pendingMeal)return;}
+ const date=$("day").value||today;database[date]=database[date]||{};database[date].mealLogs=database[date].mealLogs||[];database[date].mealLogs.push(pendingMeal);saveStore();
+ $("mealName").value="";pendingMeal=null;$("addMealButton").disabled=true;$("mealEstimate").textContent="Meal saved. Add your next meal when ready.";renderAll();
 }
 function deleteMeal(index){const date=$("day").value||today;const r=database[date]||{};r.mealLogs=r.mealLogs||[];r.mealLogs.splice(index,1);database[date]=r;saveStore();renderAll();}
 
