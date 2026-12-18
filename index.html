@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIFE RPG</title>
+<style>
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+.container {
+  max-width: 650px;
+  margin: auto;
+}
+.card {
+  background: #1d293b;
+  padding: 20px;
+  border-radius: 16px;
+  margin: 16px 0;
+}
+h1 { color: #69e6a6; }
+input {
+  width: 90%;
+  padding: 12px;
+  margin: 8px 0 16px;
+  border-radius: 8px;
+  border: 0;
+}
+button {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #69e6a6;
+  font-weight: bold;
+  cursor: pointer;
+}
+.progress {
+  height: 12px;
+  background: #354258;
+  border-radius: 20px;
+  overflow: hidden;
+}
+#bar {
+  height: 100%;
+  width: 0%;
+  background: #69e6a6;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>⚔ LIFE RPG</h1>
+  <p>Your six-month transformation</p>
+
+  <div class="card">
+    <h2>76 kg → 66 kg</h2>
+    <p>Current weight: <span id="weight">76</span> kg</p>
+    <p>Target weight: 66 kg</p>
+    <div class="progress"><div id="bar"></div></div>
+    <p id="progress">0% completed</p>
+    <input id="newWeight" type="number" step="0.1"
+      placeholder="Enter your latest weight">
+    <button onclick="updateWeight()">Update weight</button>
+  </div>
+
+  <div class="card">
+    <h2>🏃 Today's activity battle</h2>
+    <label>Running distance (km)</label>
+    <input id="run" type="number" min="0" step="0.1" value="0">
+    <label>Steps</label>
+    <input id="steps" type="number" min="0" value="0">
+    <label>Push-ups</label>
+    <input id="push" type="number" min="0" value="0">
+    <label>Gym sessions</label>
+    <input id="gym" type="number" min="0" value="0">
+    <button onclick="calculate()">Calculate XP</button>
+    <h2 id="xp">0 XP</h2>
+    <p id="remaining">Your daily target is calculated later.</p>
+  </div>
+</div>
+
+<script>
+let currentWeight = 76;
+
+function updateWeight() {
+  const value = Number(document.getElementById("newWeight").value);
+  if (!Number.isFinite(value) || value < 30 || value > 300) {
+    alert("Enter a valid weight.");
+    return;
+  }
+  currentWeight = value;
+  const lost = Math.max(0, 76 - currentWeight);
+  const percent = Math.min(100, lost / 10 * 100);
+  document.getElementById("weight").textContent = currentWeight;
+  document.getElementById("bar").style.width = percent + "%";
+  document.getElementById("progress").textContent =
+    percent.toFixed(1) + "% of weight-loss goal completed";
+}
+
+function calculate() {
+  const run = Number(document.getElementById("run").value) || 0;
+  const steps = Number(document.getElementById("steps").value) || 0;
+  const push = Number(document.getElementById("push").value) || 0;
+  const gym = Number(document.getElementById("gym").value) || 0;
+
+  if ([run, steps, push, gym].some(v => v < 0)) {
+    alert("Activities cannot be negative.");
+    return;
+  }
+
+  const score =
+    Math.floor(run * 200) +
+    Math.floor(steps / 10000 * 100) +
+    Math.floor(push / 30 * 50) +
+    Math.floor(gym * 250);
+
+  document.getElementById("xp").textContent = score + " XP";
+  document.getElementById("remaining").textContent =
+    Math.max(0, 800 - score) + " XP until the provisional daily target.";
+}
+</script>
+</body>
+</html>
