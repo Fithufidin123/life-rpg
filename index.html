@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LIFE RPG V3</title>
+<title>LIFE RPG V4 · Body Transformation</title>
 <style>
 :root{font-family:Arial,sans-serif;color:#202938;background:#f3f5f9}
 *{box-sizing:border-box}
@@ -50,7 +49,7 @@ footer{font-size:12px;color:#697586;padding:14px 2px}
 <main>
 <header>
  <h1>⚔️ LIFE RPG</h1>
- <p>V3 · Your personal weight-loss campaign</p>
+ <p>V4 · Your body transformation campaign</p>
  <span class="pill">Goal: 66 kg</span>
  <span class="pill">Deadline: 5 July 2027</span>
  <span class="pill">Player mode: Adaptive</span>
@@ -111,11 +110,11 @@ footer{font-size:12px;color:#697586;padding:14px 2px}
   <div><label for="gym">Gym sessions</label><input id="gym" type="number" min="0" step="1" placeholder="0"></div>
   <div><label for="cycling">Cycling (minutes)</label><input id="cycling" type="number" min="0" step="1" placeholder="0"></div>
   <div><label for="plank">Plank (minutes)</label><input id="plank" type="number" min="0" step="1" placeholder="0"></div>
-  <div><label for="activityMinutes">Total workout minutes today</label><input id="activityMinutes" type="number" min="0" step="5" placeholder="0"></div>
+  <div><label for="activityMinutes">Other workout minutes (not already logged below)</label><input id="activityMinutes" type="number" min="0" step="5" placeholder="0"></div>
  </div>
  <label for="target">Daily XP target</label>
  <input id="target" type="number" min="0" step="50" value="500">
- <p class="notice">Enter your total activity minutes once per day. Include your workout time, but don't count the same activity twice. Steps taken during a run should not be entered again as other steps.</p>
+ <p class="notice">If you log exercises below, enter their actual minutes there. Do not enter those same minutes again here. Steps taken during a run should not be entered again as other steps.</p>
  <h3>Today's XP</h3>
  <strong id="todayXP">0 XP</strong>
  <div class="bar"><div class="fill" id="todayBar"></div></div>
@@ -123,23 +122,65 @@ footer{font-size:12px;color:#697586;padding:14px 2px}
  <p id="saveStatus" class="muted"></p>
 </section>
 
-<section class="card">
- <h2>🧪 Exercise library</h2>
- <p class="muted">Add activities you enjoy. XP is a game reward, not a calorie estimate.</p>
+<section class="card" id="nutritionCard">
+ <h2>🥗 Nutrition & daily performance</h2>
+ <p class="muted">Set your own daily targets. Log each meal using nutrition information from its label or a reliable food estimate. Homemade recipes vary, so values are approximate.</p>
+ <h3>Your daily targets (editable)</h3>
  <div class="grid">
-  <div><label for="exerciseName">Exercise name</label><input id="exerciseName" placeholder="e.g. Swimming"></div>
-  <div><label for="exerciseMinutes">Duration (minutes)</label><input id="exerciseMinutes" type="number" min="1" placeholder="30"></div>
-  <div><label for="intensity">Effort level</label><select id="intensity"><option value="low">Light</option><option value="medium" selected>Moderate</option><option value="high">Vigorous</option></select></div>
-  <div><label for="exerciseXP">Your chosen XP</label><input id="exerciseXP" type="number" min="0" step="10" placeholder="Suggested XP"></div>
+  <div><label for="proteinTarget">Protein target (g)</label><input id="proteinTarget" type="number" min="1" step="1" placeholder="Set your target"></div>
+  <div><label for="calorieTarget">Calorie target (kcal)</label><input id="calorieTarget" type="number" min="1" step="25" placeholder="Set your target"></div>
+  <div><label for="carbTarget">Carbohydrate target (g)</label><input id="carbTarget" type="number" min="1" step="1" placeholder="Optional target"></div>
+  <div><label for="fatTarget">Fat target (g)</label><input id="fatTarget" type="number" min="1" step="1" placeholder="Optional target"></div>
+  <div><label for="fibreTarget">Fibre target (g)</label><input id="fibreTarget" type="number" min="1" step="1" placeholder="Optional target"></div>
  </div>
- <p class="notice" id="xpHint">Enter duration and effort to see an XP suggestion.</p>
- <button onclick="addExercise()">Add to my exercise library</button>
- <h3>My exercises</h3>
+ <button onclick="saveNutritionTargets()">Save nutrition targets</button>
+ <h3>Log a meal</h3>
+ <div class="grid">
+  <div><label for="mealName">Meal / food description</label><input id="mealName" placeholder="e.g. Lunch – rice, fish curry, vegetables"></div>
+  <div><label for="mealCalories">Calories (kcal)</label><input id="mealCalories" type="number" min="0" step="1" placeholder="From label / estimate"></div>
+  <div><label for="mealProtein">Protein (g)</label><input id="mealProtein" type="number" min="0" step="0.1" placeholder="0"></div>
+  <div><label for="mealCarbs">Carbohydrates (g)</label><input id="mealCarbs" type="number" min="0" step="0.1" placeholder="0"></div>
+  <div><label for="mealFat">Fat (g)</label><input id="mealFat" type="number" min="0" step="0.1" placeholder="0"></div>
+  <div><label for="mealFibre">Fibre (g)</label><input id="mealFibre" type="number" min="0" step="0.1" placeholder="0"></div>
+ </div>
+ <button onclick="addMeal()">Add meal</button>
+ <h3>Today's nutrition</h3>
+ <div class="stats">
+  <div class="stat"><span class="muted">Protein</span><strong id="proteinTotal">0 / — g</strong></div>
+  <div class="stat"><span class="muted">Calories</span><strong id="calorieTotal">0 / — kcal</strong></div>
+  <div class="stat"><span class="muted">Carbs</span><strong id="carbTotal">0 / — g</strong></div>
+  <div class="stat"><span class="muted">Fat</span><strong id="fatTotal">0 / — g</strong></div>
+  <div class="stat"><span class="muted">Fibre</span><strong id="fibreTotal">0 / — g</strong></div>
+  <div class="stat"><span class="muted">Nutrition score</span><strong id="nutritionScore">Not set</strong></div>
+ </div>
+ <div id="mealList"></div>
+ <h3>Daily performance score</h3>
+ <strong id="dailyPerformance">Set your targets to calculate</strong>
+ <div class="bar"><div class="fill" id="performanceBar"></div></div>
+ <p class="notice" id="performanceNote">Exercise XP is never removed. Nutrition affects this separate daily performance score only. Eating too little will not improve your score.</p>
+</section>
+
+<section class="card">
+ <h2>🧪 Automatic exercise XP</h2>
+ <p class="muted">Add an activity once. When you complete it, enter your minutes, distance or repetitions. LIFE RPG calculates the XP automatically.</p>
+ <div class="grid">
+  <div><label for="exerciseName">Exercise name</label><input id="exerciseName" placeholder="e.g. Brisk walking"></div>
+  <div><label for="exerciseType">Activity type</label><select id="exerciseType"><option value="walking">Walking</option><option value="running">Running</option><option value="cycling">Cycling</option><option value="situps">Sit-ups</option><option value="pushups">Push-ups</option><option value="plank">Plank</option><option value="gym">Gym / strength training</option><option value="other">Other activity</option></select></div>
+  <div><label for="exerciseUnit">How will you measure it?</label><select id="exerciseUnit"></select></div>
+  <div><label for="intensity">Effort level</label><select id="intensity"><option value="low">Light</option><option value="medium" selected>Moderate</option><option value="high">Vigorous</option></select></div>
+ </div>
+ <p class="notice">XP is based on estimated active calories (1 XP per estimated active kcal). Calorie estimates use activity intensity and your latest recorded weight; distance/repetition durations may be estimated. These are not measured calories.</p>
+ <button onclick="addExercise()">Add exercise to my list</button>
+ <h3>My exercise list</h3>
  <div id="exerciseList"></div>
- <h3>Log a library exercise today</h3>
- <label for="exerciseSelect">Choose exercise</label>
- <select id="exerciseSelect"></select>
- <button onclick="logExercise()">Log selected exercise</button>
+ <h3>Record a completed exercise</h3>
+ <label for="exerciseSelect">Choose activity</label><select id="exerciseSelect"></select>
+ <div class="grid">
+  <div><label for="exerciseAmount">Amount completed</label><input id="exerciseAmount" type="number" min="0.1" step="0.1" placeholder="e.g. 30"></div>
+  <div><label for="exerciseActualMinutes">Actual time spent (minutes, optional)</label><input id="exerciseActualMinutes" type="number" min="0" step="1" placeholder="e.g. 25"></div>
+ </div>
+ <p class="notice" id="xpHint">Choose an exercise and enter the amount to preview your XP.</p>
+ <button onclick="logExercise()">Add completed exercise to today's record</button>
  <p class="muted" id="exerciseStatus"></p>
 </section>
 
@@ -170,7 +211,7 @@ footer{font-size:12px;color:#697586;padding:14px 2px}
 <section class="card">
  <h2>🛡️ LIFE RPG rules</h2>
  <p class="notice">
- XP is a game score, not calories burned.<br>
+ Exercise XP is based on estimated active calories and is never removed by nutrition.<br>
  Recovery days are part of progress.<br>
  Never exercise to compensate for eating.<br>
  Don't force catch-up workouts after missed days.<br>
@@ -178,7 +219,7 @@ footer{font-size:12px;color:#697586;padding:14px 2px}
  If your weight trend is behind schedule, review nutrition, sleep and consistency before increasing exercise.
  </p>
 </section>
-<footer>LIFE RPG V3 · Your data stays in your browser. This app is a self-tracking tool, not medical advice.</footer>
+<footer>LIFE RPG V4 · Your data stays in your browser. This app is a self-tracking tool, not medical advice.</footer>
 </main>
 
 <script>
@@ -196,7 +237,7 @@ try {
 } catch(e) { database = {}; }
 
 database.settings = database.settings || {};
-database.settings.exercises = database.settings.exercises || [];
+database.settings.exercises = (database.settings.exercises || []).map(x => ({...x, type:x.type || "other", unit:x.unit || "minutes", intensity:x.intensity || "medium"}));
 database.settings.target = Number(database.settings.target) || 500;
 
 const localDate = d => {
@@ -349,6 +390,7 @@ function renderToday(){
  const target=num($("target").value)||500;
  $("todayXP").textContent=xp+" XP";
  $("todayBar").style.width=Math.min(100,xp/target*100)+"%";
+ if($("nutritionCard"))renderNutrition();
 }
 function loadDay(){
  const r=record($("day").value);
@@ -378,35 +420,78 @@ function saveWeight(){
  saveStore();renderAll();
  $("saveStatus").textContent="Weigh-in saved for "+date+".";
 }
-function suggestedXP(minutes,intensity){
- const rate={low:50,medium:100,high:150}[intensity]||100;
- return Math.max(10,Math.round(minutes/30*rate/10)*10);
+function unitsFor(type){
+ if(["walking","running","cycling"].includes(type))return ["minutes","km"];
+ if(["situps","pushups"].includes(type))return ["reps"];
+ if(type==="other")return ["minutes","reps"];
+ return ["minutes"];
+}
+function refreshUnits(){
+ const type=$("exerciseType").value,units=unitsFor(type),select=$("exerciseUnit");
+ select.innerHTML=units.map(u=>`<option value="${u}">${u==="km"?"Kilometres":u==="reps"?"Repetitions":"Minutes"}</option>`).join("");
+}
+function currentBodyWeight(){
+ const dates=Object.keys(database).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&num(database[k]?.weight)>0).sort();
+ return dates.length?num(database[dates[dates.length-1]].weight):START_WEIGHT;
+}
+function activityMET(type,intensity){
+ const values={
+  walking:{low:2.8,medium:3.8,high:4.8},
+  running:{low:7,medium:9.8,high:11.5},
+  cycling:{low:4,medium:6.8,high:10},
+  situps:{low:3.5,medium:5,high:7},
+  pushups:{low:3.8,medium:6,high:8},
+  plank:{low:2.8,medium:3.5,high:4.5},
+  gym:{low:3,medium:5,high:6},
+  other:{low:2.8,medium:4,high:6}
+ };
+ return (values[type]||values.other)[intensity]||4;
+}
+function estimateActiveCalories(exercise,amount,actualMinutes=0){
+ const type=exercise.type||"other",unit=exercise.unit||"minutes",effort=exercise.intensity||"medium";
+ let minutes=num(actualMinutes);
+ if(!minutes){
+  if(unit==="minutes")minutes=amount;
+  else if(unit==="km"){
+   const speed={walking:{low:3.2,medium:4.8,high:5.8},running:{low:7,medium:9,high:11},cycling:{low:12,medium:18,high:24}};
+   minutes=amount/((speed[type]||speed.walking)[effort]||4.8)*60;
+  } else if(unit==="reps") minutes=amount*2/60;
+ }
+ const met=activityMET(type,effort),kg=currentBodyWeight();
+ return Math.max(0,Math.round((met-1)*3.5*kg/200*minutes));
+}
+function calculateExerciseXP(exercise,amount,actualMinutes=0){
+ // 1 XP per estimated active kcal. This is an estimate, not a measured calorie burn.
+ return estimateActiveCalories(exercise,amount,actualMinutes);
+}
+function currentExercise(){
+ const id=$("exerciseSelect").value;
+ return (database.settings.exercises||[]).find(x=>x.id===id);
 }
 function updateHint(){
- const mins=num($("exerciseMinutes").value);
- if(!mins){$("xpHint").textContent="Enter duration and effort to see an XP suggestion.";return;}
- const xp=suggestedXP(mins,$("intensity").value);
- $("exerciseXP").value=xp;
- $("xpHint").textContent="Suggested reward: "+xp+" XP for "+mins+" minutes. You can change it before adding.";
+ const exercise=currentExercise(),amount=num($("exerciseAmount").value);
+ if(!exercise||!amount){$("xpHint").textContent="Choose an exercise and enter the amount to preview your XP.";return;}
+ const minutes=num($("exerciseActualMinutes").value);
+ const kcal=estimateActiveCalories(exercise,amount,minutes),xp=kcal;
+ $("xpHint").textContent="Estimated active burn: "+kcal+" kcal · reward: "+xp+" XP. Enter actual minutes if you know them; otherwise duration is estimated from distance or repetitions.";
 }
 function addExercise(){
- const name=$("exerciseName").value.trim(),mins=num($("exerciseMinutes").value);
- const xp=num($("exerciseXP").value);
- if(!name||!mins||!xp){$("exerciseStatus").textContent="Enter an exercise name, duration and XP.";return;}
+ const name=$("exerciseName").value.trim(),type=$("exerciseType").value,unit=$("exerciseUnit").value;
+ if(!name){$("exerciseStatus").textContent="Enter an exercise name.";return;}
  const id="ex"+Date.now();
- database.settings.exercises.push({id,name,minutes:mins,intensity:$("intensity").value,xp});
+ database.settings.exercises.push({id,name,type,unit,intensity:$("intensity").value});
  saveStore();renderExercises();
- $("exerciseName").value="";$("exerciseMinutes").value="";$("exerciseXP").value="";
- $("xpHint").textContent="Exercise added. You can log it whenever you complete it.";
+ $("exerciseName").value="";
+ $("exerciseStatus").textContent=name+" added. Choose it below whenever you complete it.";
 }
 function renderExercises(){
  const list=database.settings.exercises||[];
  $("exerciseList").innerHTML=list.length?list.map(x=>
-  `<div class="exercise"><strong>${escapeHTML(x.name)}</strong><br><span class="muted">${x.minutes} min · ${x.xp} XP · ${x.intensity}</span>
-  <br><button class="danger" onclick="deleteExercise('${x.id}')">Delete</button></div>`
- ).join(""):"<p class='muted'>No custom exercises yet. Add one above.</p>";
- $("exerciseSelect").innerHTML=list.map(x=>`<option value="${x.id}">${escapeHTML(x.name)} · ${x.xp} XP</option>`).join("");
+  `<div class="exercise"><strong>${escapeHTML(x.name)}</strong><br><span class="muted">${escapeHTML(x.type||"other")} · measured in ${escapeHTML(x.unit||"minutes")} · ${escapeHTML(x.intensity||"medium")} effort</span><br><button class="danger" onclick="deleteExercise('${x.id}')">Delete</button></div>`
+ ).join(""):"<p class='muted'>No exercises yet. Add walking, sit-ups or another activity above.</p>";
+ $("exerciseSelect").innerHTML=list.map(x=>`<option value="${x.id}">${escapeHTML(x.name)} (${escapeHTML(x.unit||"minutes")})</option>`).join("");
  if(!list.length)$("exerciseSelect").innerHTML="<option value=''>Add an exercise first</option>";
+ updateHint();
 }
 function escapeHTML(s){
  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -416,16 +501,78 @@ function deleteExercise(id){
  saveStore();renderExercises();
 }
 function logExercise(){
- const id=$("exerciseSelect").value;
- const exercise=database.settings.exercises.find(x=>x.id===id);
+ const exercise=currentExercise(),amount=num($("exerciseAmount").value);
  if(!exercise){$("exerciseStatus").textContent="Add an exercise first.";return;}
+ if(!amount){$("exerciseStatus").textContent="Enter the amount you completed.";return;}
  const date=$("day").value||today;
+ const actualMinutes=num($("exerciseActualMinutes").value);
+ const estimatedKcal=estimateActiveCalories(exercise,amount,actualMinutes),xp=estimatedKcal;
  database[date]=database[date]||{};
  database[date].customLogs=database[date].customLogs||[];
- database[date].customLogs.push({name:exercise.name,xp:exercise.xp,minutes:exercise.minutes});
+ database[date].customLogs.push({name:exercise.name,xp,activeKcal:estimatedKcal,minutes:actualMinutes,amount,unit:exercise.unit,estimated:true});
+ if(actualMinutes>0){database[date].activityMinutes=num(database[date].activityMinutes)+actualMinutes;$("activityMinutes").value=database[date].activityMinutes;}
  saveStore();renderAll();
- $("exerciseStatus").textContent=exercise.name+" logged: "+exercise.xp+" XP. Remember to include its minutes in your total activity minutes.";
+ $("exerciseStatus").textContent=exercise.name+": "+amount+" "+exercise.unit+" = "+xp+" XP added from an estimated "+estimatedKcal+" active kcal. This is an estimate, not a measurement.";
+ $("exerciseAmount").value="";$("exerciseActualMinutes").value="";updateHint();
 }
+function nutritionTargets(){
+ const t=database.settings.nutritionTargets||{};
+ return {protein:num(t.protein),calories:num(t.calories),carbs:num(t.carbs),fat:num(t.fat),fibre:num(t.fibre)};
+}
+function saveNutritionTargets(){
+ const t={protein:num($("proteinTarget").value),calories:num($("calorieTarget").value),carbs:num($("carbTarget").value),fat:num($("fatTarget").value),fibre:num($("fibreTarget").value)};
+ if(!t.protein||!t.calories){$("performanceNote").textContent="Please set at least protein and calorie targets. Carbohydrate, fat and fibre targets are optional.";return;}
+ database.settings.nutritionTargets=t;saveStore();renderNutrition();
+ $("performanceNote").textContent="Targets saved. Exercise XP remains separate and cannot be taken away by nutrition performance.";
+}
+function nutritionTotals(r){
+ const totals={calories:0,protein:0,carbs:0,fat:0,fibre:0};
+ (r.mealLogs||[]).forEach(m=>Object.keys(totals).forEach(k=>totals[k]+=num(m[k])));
+ return totals;
+}
+function scoreRange(actual,target,low=.8,high=1.2){
+ if(!target)return null;
+ const ratio=actual/target;
+ if(ratio<low)return Math.max(0,ratio/low*100);
+ if(ratio>high)return Math.max(0,(1-(ratio-high)/high)*100);
+ return 100;
+}
+function nutritionScore(r){
+ const t=nutritionTargets(),v=nutritionTotals(r);
+ if(!t.protein||!t.calories)return null;
+ const parts=[{score:Math.min(100,v.protein/t.protein*100),weight:40},{score:scoreRange(v.calories,t.calories,.9,1.1),weight:30}];
+ if(t.fibre)parts.push({score:Math.min(100,v.fibre/t.fibre*100),weight:15});
+ if(t.carbs)parts.push({score:scoreRange(v.carbs,t.carbs,.8,1.2),weight: t.fat?7.5:15});
+ if(t.fat)parts.push({score:scoreRange(v.fat,t.fat,.8,1.2),weight:t.carbs?7.5:15});
+ const weight=parts.reduce((a,p)=>a+p.weight,0);
+ return Math.round(parts.reduce((a,p)=>a+p.score*p.weight,0)/weight);
+}
+function renderNutrition(){
+ const t=nutritionTargets();
+ $("proteinTarget").value=t.protein||"";$("calorieTarget").value=t.calories||"";$("carbTarget").value=t.carbs||"";$("fatTarget").value=t.fat||"";$("fibreTarget").value=t.fibre||"";
+ const r=record($("day").value)||{},v=nutritionTotals(r);
+ $("proteinTotal").textContent=v.protein.toFixed(1)+" / "+(t.protein||"—")+" g";
+ $("calorieTotal").textContent=Math.round(v.calories)+" / "+(t.calories||"—")+" kcal";
+ $("carbTotal").textContent=v.carbs.toFixed(1)+" / "+(t.carbs||"—")+" g";
+ $("fatTotal").textContent=v.fat.toFixed(1)+" / "+(t.fat||"—")+" g";
+ $("fibreTotal").textContent=v.fibre.toFixed(1)+" / "+(t.fibre||"—")+" g";
+ const ns=nutritionScore(r);$("nutritionScore").textContent=ns===null?"Not set":ns+" / 100";
+ $("mealList").innerHTML=(r.mealLogs||[]).map((m,i)=>`<div class="exercise"><strong>${escapeHTML(m.name)}</strong><br><span class="muted">${Math.round(num(m.calories))} kcal · ${num(m.protein)}g protein · ${num(m.carbs)}g carbs · ${num(m.fat)}g fat · ${num(m.fibre)}g fibre</span><br><button class="danger" onclick="deleteMeal(${i})">Delete meal</button></div>`).join("")||"<p class='muted'>No meals logged for this date yet.</p>";
+ const xp=xpFor(r),target=num($("target").value)||500,exerciseScore=Math.min(100,xp/target*100);
+ if(ns===null){$("dailyPerformance").textContent="Set protein and calorie targets";$("performanceBar").style.width="0%";}
+ else {const overall=Math.round(exerciseScore*.5+ns*.5);$("dailyPerformance").textContent=overall+" / 100 · Exercise "+Math.round(exerciseScore)+"% + Nutrition "+ns+"%";$("performanceBar").style.width=overall+"%";}
+ $("performanceNote").textContent="Exercise XP earned today: "+xp+" XP. This never decreases. Nutrition score reflects your logged intake and targets; it is an estimate, not a medical assessment. The calorie score rewards staying near your target, not eating less.";
+}
+function addMeal(){
+ const name=$("mealName").value.trim();
+ if(!name){$("performanceNote").textContent="Enter a meal description first.";return;}
+ const m={name,calories:num($("mealCalories").value),protein:num($("mealProtein").value),carbs:num($("mealCarbs").value),fat:num($("mealFat").value),fibre:num($("mealFibre").value)};
+ if(!m.calories&&!m.protein&&!m.carbs&&!m.fat&&!m.fibre){$("performanceNote").textContent="Enter at least one nutrition value for this meal.";return;}
+ const date=$("day").value||today;database[date]=database[date]||{};database[date].mealLogs=database[date].mealLogs||[];database[date].mealLogs.push(m);saveStore();
+ ["mealName","mealCalories","mealProtein","mealCarbs","mealFat","mealFibre"].forEach(id=>$(id).value="");renderAll();
+}
+function deleteMeal(index){const date=$("day").value||today;const r=database[date]||{};r.mealLogs=r.mealLogs||[];r.mealLogs.splice(index,1);database[date]=r;saveStore();renderAll();}
+
 function renderAchievements(){
  let total=0,run=false,gym=false,steps=0;
  Object.keys(database).forEach(k=>{
@@ -446,7 +593,7 @@ function renderAchievements(){
  $("achievements").innerHTML=items.map(x=>`<span class="pill">${x[1]?"✅":"🔒"} ${x[0]}</span>`).join("");
 }
 function renderAll(){
- renderPlayer();renderWeight();renderWeekly();renderToday();renderExercises();renderAchievements();
+ renderPlayer();renderWeight();renderWeekly();renderToday();renderExercises();renderAchievements();renderNutrition();
 }
 function exportBackup(){
  const file=new Blob([JSON.stringify(database,null,2)],{type:"application/json"});
@@ -467,6 +614,7 @@ function importBackup(event){
    database=imported;
    database.settings=database.settings||{};
    database.settings.exercises=database.settings.exercises||[];
+   database.settings.nutritionTargets=database.settings.nutritionTargets||{};
    saveStore();renderAll();loadDay();
    $("backupStatus").textContent="Backup restored.";
   }catch(e){$("backupStatus").textContent="That file could not be read as a LIFE RPG backup.";}
@@ -476,8 +624,11 @@ function importBackup(event){
 $("day").addEventListener("change",loadDay);
 $("target").addEventListener("input",renderToday);
 fields.forEach(id=>$(id).addEventListener("input",renderToday));
-["exerciseMinutes","intensity"].forEach(id=>$(id).addEventListener("input",updateHint));
-$("intensity").addEventListener("change",updateHint);
+$("exerciseType").addEventListener("change",refreshUnits);
+$("exerciseSelect").addEventListener("change",updateHint);
+$("exerciseAmount").addEventListener("input",updateHint);
+$("intensity").addEventListener("change",()=>{updateHint();});
+refreshUnits();
 renderAll();loadDay();
 </script>
 </body>
